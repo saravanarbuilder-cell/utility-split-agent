@@ -81,6 +81,24 @@ def test_invalid_config_yaml_returns_2(tmp_path, capsys):
     assert "invalid YAML in config" in err
 
 
+def test_duplicate_config_keys_return_2(tmp_path, capsys):
+    config = tmp_path / "tenants.yaml"
+    config.write_text("""
+method: equal
+units:
+  - unit: A
+    tenant: Tenant One
+    tenant: Tenant Override
+""")
+
+    rc = cli.main(["--amount", "10.00", "--config", str(config)])
+    err = capsys.readouterr().err
+
+    assert rc == 2
+    assert "invalid YAML in config" in err
+    assert "found duplicate key (tenant)" in err
+
+
 def test_empty_config_returns_2(tmp_path, capsys):
     config = tmp_path / "tenants.yaml"
     config.write_text("")

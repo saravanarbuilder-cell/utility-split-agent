@@ -15,9 +15,45 @@ import sys
 from pathlib import Path
 
 import yaml
+from yaml.constructor import ConstructorError
 
 from splitter.engine import split_bill
 from splitter.output import format_split_csv, format_split_table, split_result_payload
+
+
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """Safe YAML loader that rejects silently overwritten config keys."""
+
+
+def _construct_unique_mapping(loader, node, deep=False):
+    loader.flatten_mapping(node)
+    mapping = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        try:
+            duplicate = key in mapping
+        except TypeError as e:
+            raise ConstructorError(
+                "while constructing a mapping",
+                node.start_mark,
+                "found an unhashable key",
+                key_node.start_mark,
+            ) from e
+        if duplicate:
+            raise ConstructorError(
+                "while constructing a mapping",
+                node.start_mark,
+                f"found duplicate key ({key})",
+                key_node.start_mark,
+            )
+        mapping[key] = loader.construct_object(value_node, deep=deep)
+    return mapping
+
+
+_UniqueKeyLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    _construct_unique_mapping,
+)
 
 
 def _resolve_config(explicit: str | None) -> Path:
@@ -30,7 +66,7 @@ def _resolve_config(explicit: str | None) -> Path:
 
 def _load_config(path: Path) -> dict:
     try:
-        config = yaml.safe_load(path.read_text())
+        config = yaml.load(path.read_text(), Loader=_UniqueKeyLoader)
     except OSError as e:
         raise ValueError(f"could not read config {path}: {e}") from e
     except yaml.YAMLError as e:
