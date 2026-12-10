@@ -135,6 +135,8 @@ def build_parsed_bill(fields: dict) -> ParsedBill:
     if amount <= 0:
         raise ValueError(f"amount_due must be positive, got {amount}.")
     amount = _money(amount)
+    if amount <= 0:
+        raise ValueError(f"amount_due must be positive after rounding to cents, got {amount}.")
 
     start = _parse_date(fields.get("service_period_start"), "service_period_start")
     end = _parse_date(fields.get("service_period_end"), "service_period_end")

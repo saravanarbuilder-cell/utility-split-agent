@@ -45,6 +45,19 @@ def test_amount_rounds_to_cents():
     assert r.amount == Decimal("99.14")  # ROUND_HALF_UP
 
 
+def test_half_cent_amount_rounds_up_to_one_cent():
+    r = build_parsed_bill({"amount_due": "0.005", "service_period_start": None,
+                           "service_period_end": None, "meter_reading": None, "notes": ""})
+    assert r.amount == Decimal("0.01")  # ROUND_HALF_UP
+
+
+@pytest.mark.parametrize("amount", ["0.001", "0.0049"])
+def test_positive_sub_cent_amount_rounding_to_zero_rejected(amount):
+    with pytest.raises(ValueError, match="must be positive after rounding to cents"):
+        build_parsed_bill({"amount_due": amount, "service_period_start": None,
+                           "service_period_end": None, "meter_reading": None, "notes": ""})
+
+
 def test_missing_dates_and_meter_are_optional():
     r = build_parsed_bill({
         "amount_due": "50.00",
