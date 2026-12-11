@@ -14,7 +14,8 @@ next work is about making it easier to adopt, demo, and extend safely.
   tasks. **Done: `.github/ISSUE_TEMPLATE/` now includes scoped templates for
   each workflow.**
 - Document how to add a real provider fetcher without committing secrets or
-  tenant data.
+  tenant data. **Done: `docs/adding-a-provider.md` covers registration,
+  credential handling, offline tests, selector checks, and a safety checklist.**
 
 ## Next
 

@@ -137,6 +137,9 @@ pip install playwright && python -m playwright install chromium   # one-time
 come from `.env` only (`PROVIDER1_URL` / `_USERNAME` / `_PASSWORD`), never from
 code or the command line.
 
+See [Adding a provider fetcher](docs/adding-a-provider.md) for the registration,
+credential, testing, selector, and pre-commit safety checklist.
+
 ## CLI
 
 `cli.py` runs the whole pipeline — fetch or parse a bill, then split it:
