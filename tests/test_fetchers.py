@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from fetchers import available, get_fetcher_class
-from fetchers.base import BaseFetcher, ProviderCredentials
+from fetchers.base import BaseFetcher, ProviderCredentials, safe_download_target
 from fetchers.example_provider import ExampleProviderFetcher
 
 
@@ -55,6 +55,28 @@ def test_fetcher_download_dir_expands_user_home(monkeypatch, tmp_path):
     fetcher = ExampleProviderFetcher(creds, download_dir="~/downloads")
 
     assert fetcher.download_dir == home / "downloads"
+
+
+@pytest.mark.parametrize(
+    "suggested_filename",
+    ["../../outside.pdf", r"..\\..\\outside.pdf", "/tmp/outside.pdf"],
+)
+def test_download_target_strips_portal_supplied_paths(tmp_path, suggested_filename):
+    download_dir = tmp_path / "downloads"
+
+    target = safe_download_target(
+        download_dir,
+        suggested_filename,
+        fallback="provider_bill.pdf",
+    )
+
+    assert target == download_dir / "outside.pdf"
+
+
+def test_download_target_uses_fallback_for_invalid_name(tmp_path):
+    target = safe_download_target(tmp_path, "..", fallback="provider_bill.pdf")
+
+    assert target == tmp_path / "provider_bill.pdf"
 
 
 # --- integration: real browser against a local fake portal -------------------

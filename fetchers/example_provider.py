@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fetchers.base import BaseFetcher, register
+from fetchers.base import BaseFetcher, register, safe_download_target
 
 
 @register
@@ -39,6 +39,10 @@ class ExampleProviderFetcher(BaseFetcher):
             page.get_by_role("link", name="Download PDF").first.click()
         download = download_info.value
 
-        target = download_dir / (download.suggested_filename or f"{self.name}_bill.pdf")
+        target = safe_download_target(
+            download_dir,
+            download.suggested_filename,
+            fallback=f"{self.name}_bill.pdf",
+        )
         download.save_as(target)
         return target

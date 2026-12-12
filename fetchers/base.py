@@ -24,6 +24,25 @@ from pathlib import Path
 DEFAULT_DOWNLOAD_DIR = Path("downloads")  # gitignored
 
 
+def safe_download_target(
+    download_dir: Path | str,
+    suggested_filename: str | None,
+    *,
+    fallback: str,
+) -> Path:
+    """Keep a portal-provided download name inside ``download_dir``.
+
+    Browser download names are remote input. Strip both POSIX and Windows path
+    components so a malicious or malformed Content-Disposition header cannot
+    make a provider fetcher save outside its configured download directory.
+    """
+    candidate = str(suggested_filename or fallback).replace("\\", "/")
+    filename = Path(candidate).name
+    if filename in {"", ".", ".."}:
+        filename = fallback
+    return Path(download_dir) / filename
+
+
 @dataclass
 class ProviderCredentials:
     url: str
