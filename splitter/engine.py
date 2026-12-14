@@ -28,6 +28,29 @@ _WEIGHT_FIELD = {
     "square_footage": "sqft",
 }
 
+_TOP_LEVEL_KEYS = {"method", "units"}
+_UNIT_BASE_KEYS = {"unit", "tenant"}
+
+
+def _display_keys(keys) -> str:
+    """Return config keys in a deterministic, readable order."""
+    return ", ".join(repr(key) for key in sorted(keys, key=lambda key: repr(key)))
+
+
+def _validate_unit_keys(units: list[dict], method: str) -> None:
+    allowed = set(_UNIT_BASE_KEYS)
+    if method in _WEIGHT_FIELD:
+        allowed.add(_WEIGHT_FIELD[method])
+
+    for unit in units:
+        unsupported = set(unit) - allowed
+        if unsupported:
+            raise ValueError(
+                f"Unit {unit.get('unit')!r} has unsupported keys for method "
+                f"{method!r}: {_display_keys(unsupported)}. Supported keys: "
+                f"{_display_keys(allowed)}."
+            )
+
 
 @dataclass
 class UnitCharge:
@@ -105,6 +128,14 @@ def split_bill(total, config: dict) -> SplitResult:
     if not isinstance(config, Mapping):
         raise ValueError("Config must be a mapping.")
 
+    unsupported = set(config) - _TOP_LEVEL_KEYS
+    if unsupported:
+        raise ValueError(
+            "Unsupported top-level config keys: "
+            f"{_display_keys(unsupported)}. Supported keys: "
+            f"{_display_keys(_TOP_LEVEL_KEYS)}."
+        )
+
     method = config.get("method")
     if method not in SUPPORTED_METHODS:
         raise ValueError(
@@ -120,6 +151,7 @@ def split_bill(total, config: dict) -> SplitResult:
         raise ValueError("Config has no units.")
     if not all(isinstance(unit, dict) for unit in units):
         raise ValueError("Each config unit must be a mapping.")
+    _validate_unit_keys(units, method)
     unit_names = [_required_label(unit, "unit") for unit in units]
     tenant_names = [_required_label(unit, "tenant") for unit in units]
     duplicate_units = sorted({name for name in unit_names if unit_names.count(name) > 1})

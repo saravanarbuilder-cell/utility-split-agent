@@ -21,7 +21,9 @@ next work is about making it easier to adopt, demo, and extend safely.
 
 - Add CSV output mode for importing split results into spreadsheets. **Done:
   `utility-split --amount ... --csv` emits spreadsheet-ready split rows.**
-- Add validation for tenant config files with clearer error messages.
+- Add validation for tenant config files with clearer error messages. **Done:
+  unsupported top-level and method-specific per-unit keys are rejected with
+  supported-key guidance.**
 - Add a dry-run provider harness that records selector expectations without
   logging into a real account.
 

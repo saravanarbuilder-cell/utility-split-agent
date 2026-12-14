@@ -207,3 +207,54 @@ def test_square_footage_weighting_reconciles():
 def test_unknown_method_rejected():
     with pytest.raises(ValueError, match="Unknown method"):
         split_bill("10.00", {"method": "vibes", "units": [{"unit": "A"}]})
+
+
+def test_rejects_unsupported_top_level_config_keys():
+    cfg = {
+        "method": "equal",
+        "units": [{"unit": "A", "tenant": "T1"}],
+        "currency": "USD",
+        "rounding": "up",
+    }
+
+    with pytest.raises(ValueError) as exc_info:
+        split_bill("10.00", cfg)
+
+    assert str(exc_info.value) == (
+        "Unsupported top-level config keys: 'currency', 'rounding'. "
+        "Supported keys: 'method', 'units'."
+    )
+
+
+def test_rejects_unsupported_per_unit_keys():
+    cfg = {"method": "equal", "units": [
+        {"unit": "A", "tenant": "T1", "notes": "corner unit"},
+    ]}
+
+    with pytest.raises(ValueError) as exc_info:
+        split_bill("10.00", cfg)
+
+    assert str(exc_info.value) == (
+        "Unit 'A' has unsupported keys for method 'equal': 'notes'. "
+        "Supported keys: 'tenant', 'unit'."
+    )
+
+
+@pytest.mark.parametrize(
+    ("method", "wrong_field", "right_field"),
+    [
+        ("equal", "percent", None),
+        ("fixed_percent", "share", "percent"),
+        ("fixed_share", "occupants", "share"),
+        ("occupancy", "sqft", "occupants"),
+        ("square_footage", "percent", "sqft"),
+    ],
+)
+def test_rejects_weight_fields_for_other_methods(method, wrong_field, right_field):
+    unit = {"unit": "A", "tenant": "T1", wrong_field: 100}
+    if right_field is not None:
+        unit[right_field] = 100
+    cfg = {"method": method, "units": [unit]}
+
+    with pytest.raises(ValueError, match=rf"unsupported keys.*{wrong_field}"):
+        split_bill("10.00", cfg)
