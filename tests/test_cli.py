@@ -201,6 +201,27 @@ def test_list_providers(capsys):
     assert "example" in out
 
 
+def test_describe_provider_is_offline_and_lists_selector_expectations(monkeypatch, capsys):
+    monkeypatch.delenv("PROVIDER1_USERNAME", raising=False)
+    monkeypatch.delenv("PROVIDER1_PASSWORD", raising=False)
+
+    rc = cli.main(["--describe-provider", "example"])
+    out = capsys.readouterr().out
+
+    assert rc == 0
+    assert "Dry run only" in out
+    assert 'login: label "Username" — username field' in out
+    assert 'download: first link "Download PDF" — bill download' in out
+
+
+def test_describe_unknown_provider_returns_2(capsys):
+    rc = cli.main(["--describe-provider", "nope"])
+    err = capsys.readouterr().err
+
+    assert rc == 2
+    assert "Unknown provider" in err
+
+
 def test_fetch_unknown_provider_returns_2(capsys):
     rc = cli.main(["--fetch", "nope", "--config", "config/tenants.example.yaml"])
     err = capsys.readouterr().err

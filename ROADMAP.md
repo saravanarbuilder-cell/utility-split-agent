@@ -25,7 +25,9 @@ next work is about making it easier to adopt, demo, and extend safely.
   unsupported top-level and method-specific per-unit keys are rejected with
   supported-key guidance.**
 - Add a dry-run provider harness that records selector expectations without
-  logging into a real account.
+  logging into a real account. **Done: `--describe-provider` prints each
+  adapter's recorded selector stages and purposes without loading credentials,
+  launching a browser, or making a network request.**
 
 ## Later
 

@@ -15,13 +15,25 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fetchers.base import BaseFetcher, register, safe_download_target
+from fetchers.base import (
+    BaseFetcher,
+    SelectorExpectation,
+    register,
+    safe_download_target,
+)
 
 
 @register
 class ExampleProviderFetcher(BaseFetcher):
     name = "example"
     env_prefix = "PROVIDER1"  # reads PROVIDER1_URL / _USERNAME / _PASSWORD from .env
+    selector_expectations = (
+        SelectorExpectation("login", 'label "Username"', "username field"),
+        SelectorExpectation("login", 'label "Password"', "password field"),
+        SelectorExpectation("login", 'button "Sign in"', "login submission"),
+        SelectorExpectation("billing", 'link "Billing"', "billing navigation"),
+        SelectorExpectation("download", 'first link "Download PDF"', "bill download"),
+    )
 
     def login(self, page) -> None:
         page.goto(self.credentials.url)

@@ -67,6 +67,19 @@ class ProviderCredentials:
         return cls(url=env[keys["url"]], username=env[keys["username"]], password=env[keys["password"]])
 
 
+@dataclass(frozen=True)
+class SelectorExpectation:
+    """A non-secret locator a provider adapter expects to find.
+
+    Fetchers publish these records so maintainers can review selector intent
+    without loading a portal, supplying credentials, or launching a browser.
+    """
+
+    stage: str
+    locator: str
+    purpose: str
+
+
 class BaseFetcher(ABC):
     """Base class for a provider fetcher. Subclasses implement `login` and
     `download_latest_bill`; the base runs the browser lifecycle around them.
@@ -78,6 +91,7 @@ class BaseFetcher(ABC):
 
     name: str = ""
     env_prefix: str = ""
+    selector_expectations: tuple[SelectorExpectation, ...] = ()
 
     def __init__(
         self,

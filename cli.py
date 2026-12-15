@@ -109,12 +109,38 @@ def main(argv=None) -> int:
     p.add_argument("--json", action="store_true", help="print split results as JSON instead of a table")
     p.add_argument("--csv", action="store_true", help="print split results as CSV instead of a table")
     p.add_argument("--list-providers", action="store_true", help="list registered fetchers and exit")
+    p.add_argument(
+        "--describe-provider",
+        metavar="PROVIDER",
+        help="show a provider's selector expectations without credentials or browser access",
+    )
     args = p.parse_args(argv)
 
     if args.list_providers:
         from fetchers import available
 
         print("Available providers:", ", ".join(available()) or "(none)")
+        return 0
+
+    if args.describe_provider:
+        from fetchers import get_fetcher_class
+
+        try:
+            fetcher_class = get_fetcher_class(args.describe_provider)
+        except KeyError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
+        print(f"Provider: {fetcher_class.name}")
+        print(f"Credential prefix: {fetcher_class.env_prefix}")
+        print("Dry run only: no credentials loaded, browser launched, or network request made.")
+        print("Selector expectations:")
+        if not fetcher_class.selector_expectations:
+            print("  (none recorded)")
+        for expectation in fetcher_class.selector_expectations:
+            print(
+                f"  {expectation.stage}: {expectation.locator}"
+                f" — {expectation.purpose}"
+            )
         return 0
 
     sources = [bool(args.pdf), bool(args.fetch), bool(args.amount)]
