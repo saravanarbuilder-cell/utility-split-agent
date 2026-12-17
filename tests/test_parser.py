@@ -39,6 +39,29 @@ def test_amount_with_currency_symbol_and_commas():
     assert r.amount == Decimal("1247.80")
 
 
+@pytest.mark.parametrize("amount", ["12,34.56", "1,2345.67", ",123.45", "123.4,56"])
+def test_amount_rejects_malformed_thousands_separators(amount):
+    with pytest.raises(ValueError, match="amount_due: malformed thousands separators"):
+        build_parsed_bill({
+            "amount_due": amount,
+            "service_period_start": None,
+            "service_period_end": None,
+            "meter_reading": None,
+            "notes": "",
+        })
+
+
+def test_meter_reading_rejects_malformed_thousands_separators():
+    with pytest.raises(ValueError, match="meter_reading: malformed thousands separators"):
+        build_parsed_bill({
+            "amount_due": "10.00",
+            "service_period_start": None,
+            "service_period_end": None,
+            "meter_reading": "10,00",
+            "notes": "",
+        })
+
+
 def test_amount_rounds_to_cents():
     r = build_parsed_bill({"amount_due": "99.135", "service_period_start": None,
                            "service_period_end": None, "meter_reading": None, "notes": ""})

@@ -94,9 +94,24 @@ def _money(x) -> Decimal:
         raise ValueError(f"amount_due: could not round {x!r} to cents.") from e
 
 
-def _clean_number(raw: str) -> str:
-    """Strip the noise a bill (or the model) might leave on a numeric string."""
-    return str(raw).strip().replace("$", "").replace(",", "").replace(" ", "")
+def _clean_number(raw: str, *, field: str) -> str:
+    """Strip common display noise without changing malformed digit grouping."""
+    cleaned = str(raw).strip().replace("$", "").replace(" ", "")
+    if "," in cleaned:
+        unsigned = cleaned.lstrip("+-")
+        integer, _, fraction = unsigned.partition(".")
+        groups = integer.split(",")
+        valid_grouping = (
+            1 <= len(groups[0]) <= 3
+            and groups[0].isdigit()
+            and all(len(group) == 3 and group.isdigit() for group in groups[1:])
+            and "," not in fraction
+        )
+        if not valid_grouping:
+            raise ValueError(
+                f"{field}: malformed thousands separators in {raw!r}."
+            )
+    return cleaned.replace(",", "")
 
 
 def _parse_date(value, field: str) -> date | None:
@@ -127,7 +142,7 @@ def build_parsed_bill(fields: dict) -> ParsedBill:
 
     raw_amount = fields["amount_due"]
     try:
-        amount = Decimal(_clean_number(raw_amount))
+        amount = Decimal(_clean_number(raw_amount, field="amount_due"))
     except InvalidOperation as e:
         raise ValueError(f"amount_due: could not parse {raw_amount!r} as a number.") from e
     if not amount.is_finite():
@@ -147,7 +162,7 @@ def build_parsed_bill(fields: dict) -> ParsedBill:
     raw_meter = fields.get("meter_reading")
     if raw_meter not in (None, ""):
         try:
-            meter = Decimal(_clean_number(raw_meter))
+            meter = Decimal(_clean_number(raw_meter, field="meter_reading"))
         except InvalidOperation as e:
             raise ValueError(f"meter_reading: could not parse {raw_meter!r} as a number.") from e
         if not meter.is_finite():
