@@ -96,7 +96,11 @@ def _money(x) -> Decimal:
 
 def _clean_number(raw: str, *, field: str) -> str:
     """Strip common display noise without changing malformed digit grouping."""
-    cleaned = str(raw).strip().replace("$", "").replace(" ", "")
+    cleaned = str(raw).strip()
+    if field == "amount_due" and cleaned.startswith("$"):
+        cleaned = cleaned[1:].strip()
+    if "$" in cleaned:
+        raise ValueError(f"{field}: unexpected currency symbol in {raw!r}.")
     if "," in cleaned:
         unsigned = cleaned.lstrip("+-")
         integer, _, fraction = unsigned.partition(".")
