@@ -142,6 +142,25 @@ def test_non_mapping_extraction_rejected(fields):
         build_parsed_bill(fields)
 
 
+def test_unexpected_extraction_fields_rejected():
+    fields = {
+        "amount_due": "50.00",
+        "service_period_start": None,
+        "service_period_end": None,
+        "meter_reading": None,
+        "notes": "",
+        "account_number": "123456",
+        "currency": "USD",
+    }
+
+    with pytest.raises(ValueError) as exc_info:
+        build_parsed_bill(fields)
+
+    assert str(exc_info.value) == (
+        "Extracted bill has unexpected fields: 'account_number', 'currency'."
+    )
+
+
 def test_zero_and_negative_amount_rejected():
     for bad in ("0.00", "-5.00"):
         with pytest.raises(ValueError, match="must be positive"):

@@ -141,6 +141,14 @@ def build_parsed_bill(fields: dict) -> ParsedBill:
     if not isinstance(fields, Mapping):
         raise ValueError("Extracted bill fields must be a mapping.")
 
+    expected_fields = set(_EXTRACTION_SCHEMA["properties"])
+    unexpected_fields = set(fields) - expected_fields
+    if unexpected_fields:
+        names = ", ".join(
+            repr(name) for name in sorted(unexpected_fields, key=repr)
+        )
+        raise ValueError(f"Extracted bill has unexpected fields: {names}.")
+
     if "amount_due" not in fields or fields["amount_due"] in (None, ""):
         raise ValueError("Extracted bill is missing an amount_due.")
 
