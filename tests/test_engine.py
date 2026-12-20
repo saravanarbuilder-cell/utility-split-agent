@@ -18,6 +18,23 @@ def test_equal_split_reconciles_to_total():
     assert amounts == ["33.33", "33.33", "33.34"]
 
 
+def test_rounding_remainder_goes_to_largest_weight_when_all_shares_round_to_zero():
+    cfg = {"method": "fixed_share", "units": [
+        {"unit": "A", "tenant": "T1", "share": 1},
+        {"unit": "B", "tenant": "T2", "share": 2},
+        {"unit": "C", "tenant": "T3", "share": 2},
+    ]}
+
+    result = split_bill("0.01", cfg)
+
+    assert [charge.amount for charge in result.charges] == [
+        Decimal("0.00"),
+        Decimal("0.01"),
+        Decimal("0.00"),
+    ]
+    assert result.remainder_applied_to == "B"
+
+
 def test_fixed_percent_exact():
     cfg = {"method": "fixed_percent", "units": [
         {"unit": "A", "tenant": "T1", "percent": 40},

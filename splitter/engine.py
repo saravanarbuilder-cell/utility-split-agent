@@ -202,7 +202,7 @@ def split_bill(total, config: dict) -> SplitResult:
     remainder_unit = None
     if remainder != 0:
         # Put the leftover penny/pennies on the largest-share unit.
-        target = max(charges, key=lambda c: c.amount)
+        target = max(charges, key=lambda c: c.weight)
         target.amount = _money(target.amount + remainder)
         remainder_unit = target.unit
 
