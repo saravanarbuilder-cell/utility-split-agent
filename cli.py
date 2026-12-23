@@ -188,6 +188,9 @@ def main(argv=None) -> int:
             if not pdf_path.exists():
                 print(f"error: PDF not found: {pdf_path}", file=sys.stderr)
                 return 2
+            if not pdf_path.is_file():
+                print(f"error: PDF path is not a file: {pdf_path}", file=sys.stderr)
+                return 2
 
         # Imported lazily so --amount and --help don't require the anthropic SDK.
         from parser import parse_bill

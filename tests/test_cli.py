@@ -145,6 +145,14 @@ def test_missing_pdf_returns_2(capsys):
     assert "PDF not found" in err
 
 
+def test_pdf_path_must_be_a_file(tmp_path, capsys):
+    rc = cli.main([str(tmp_path), "--config", "config/tenants.example.yaml"])
+    err = capsys.readouterr().err
+
+    assert rc == 2
+    assert "PDF path is not a file" in err
+
+
 def test_pdf_path_expands_user_home(monkeypatch, tmp_path):
     home = tmp_path / "home"
     home.mkdir()
