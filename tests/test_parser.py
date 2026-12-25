@@ -257,6 +257,17 @@ def test_parse_bill_rejects_non_pdf_before_extraction(tmp_path, monkeypatch):
         parse_bill(bill_path)
 
 
+def test_parse_bill_rejects_non_file_before_read_or_extraction(tmp_path, monkeypatch):
+    def fail_if_called(*args, **kwargs):
+        pytest.fail("non-file paths must not be read or sent for extraction")
+
+    monkeypatch.setattr("pathlib.Path.read_bytes", fail_if_called)
+    monkeypatch.setattr("parser.bill_parser.extract_bill_fields", fail_if_called)
+
+    with pytest.raises(ValueError, match="Bill path is not a file"):
+        parse_bill(tmp_path)
+
+
 def test_parse_bill_rejects_oversized_pdf_before_read_or_extraction(tmp_path, monkeypatch):
     bill_path = tmp_path / "bill.pdf"
     bill_path.write_bytes(b"%PDF-1.4\n")

@@ -241,6 +241,8 @@ def parse_bill(pdf_path, *, client=None, model: str = _MODEL) -> ParsedBill:
     from pathlib import Path
 
     path = Path(pdf_path)
+    if not path.is_file():
+        raise ValueError(f"Bill path is not a file: {path}")
     size = path.stat().st_size
     if size > _MAX_PDF_BYTES:
         raise ValueError(
