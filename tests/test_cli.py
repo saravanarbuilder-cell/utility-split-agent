@@ -81,6 +81,17 @@ def test_invalid_config_yaml_returns_2(tmp_path, capsys):
     assert "invalid YAML in config" in err
 
 
+def test_invalid_utf8_config_returns_2(tmp_path, capsys):
+    config = tmp_path / "tenants.yaml"
+    config.write_bytes(b"method: equal\n# \xff\n")
+
+    rc = cli.main(["--amount", "10.00", "--config", str(config)])
+    err = capsys.readouterr().err
+
+    assert rc == 2
+    assert f"could not decode config {config} as UTF-8" in err
+
+
 def test_duplicate_config_keys_return_2(tmp_path, capsys):
     config = tmp_path / "tenants.yaml"
     config.write_text("""

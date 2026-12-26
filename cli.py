@@ -66,7 +66,9 @@ def _resolve_config(explicit: str | None) -> Path:
 
 def _load_config(path: Path) -> dict:
     try:
-        config = yaml.load(path.read_text(), Loader=_UniqueKeyLoader)
+        config = yaml.load(path.read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)
+    except UnicodeDecodeError as e:
+        raise ValueError(f"could not decode config {path} as UTF-8") from e
     except OSError as e:
         raise ValueError(f"could not read config {path}: {e}") from e
     except yaml.YAMLError as e:
