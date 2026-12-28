@@ -124,6 +124,15 @@ def _parse_date(value, field: str) -> date | None:
     s = str(value).strip()
     if not s:
         return None
+    if not (
+        len(s) == 10
+        and s[4] == "-"
+        and s[7] == "-"
+        and s[:4].isdigit()
+        and s[5:7].isdigit()
+        and s[8:].isdigit()
+    ):
+        raise ValueError(f"{field}: not an ISO (YYYY-MM-DD) date: {value!r}")
     try:
         return date.fromisoformat(s)
     except ValueError as e:

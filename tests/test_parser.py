@@ -198,11 +198,12 @@ def test_end_before_start_rejected():
         })
 
 
-def test_bad_date_format_rejected():
+@pytest.mark.parametrize("bad_date", ["05/01/2026", "20260501", "2026-W18-5"])
+def test_bad_date_format_rejected(bad_date):
     with pytest.raises(ValueError, match="not an ISO"):
         build_parsed_bill({
             "amount_due": "10.00",
-            "service_period_start": "05/01/2026",
+            "service_period_start": bad_date,
             "service_period_end": None,
             "meter_reading": None,
             "notes": "",
